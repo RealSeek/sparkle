@@ -2,10 +2,10 @@ import os from 'os'
 import { systemCoreDefaultPath, systemCoreOnlyBuild } from '../../shared/build-flags'
 
 export const defaultConfig: AppConfig = {
-  core: systemCoreOnlyBuild ? 'system' : 'mihomo',
+  core: systemCoreOnlyBuild ? 'system' : 'mihomo-alpha',
   ...(systemCoreOnlyBuild ? { systemCorePath: systemCoreDefaultPath } : {}),
   ...(systemCoreOnlyBuild ? { corePermissionMode: 'elevated' as const } : {}),
-  updateChannel: 'stable',
+  updateChannel: 'rolling',
   notificationMode: 'system',
   showUpdateButtonAfterNotification: true,
   silentStart: false,

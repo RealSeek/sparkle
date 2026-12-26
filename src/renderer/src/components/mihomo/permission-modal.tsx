@@ -208,7 +208,7 @@ const PermissionModal: React.FC<Props> = (props) => {
                         <Separator />
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">内置预览版</span>
+                            <span className="text-sm font-medium">RealSeek Alpha</span>
                             <Chip
                               size="sm"
                               data-color={getStatusColor('mihomo-alpha')}

@@ -341,8 +341,8 @@ const Mihomo: React.FC = () => {
                     内置稳定版
                     <ListBox.ItemIndicator />
                   </ListBox.Item>
-                  <ListBox.Item key="mihomo-alpha" id="mihomo-alpha" textValue="内置预览版">
-                    内置预览版
+                  <ListBox.Item key="mihomo-alpha" id="mihomo-alpha" textValue="RealSeek Alpha">
+                    RealSeek Alpha
                     <ListBox.ItemIndicator />
                   </ListBox.Item>
                   <ListBox.Item key="system" id="system" textValue="使用系统内核">

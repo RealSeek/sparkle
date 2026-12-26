@@ -31,35 +31,17 @@ function getPlatformAsset(map: Readonly<Partial<Record<string, string>>>): strin
 }
 
 /* ======= mihomo alpha======= */
-const MIHOMO_ALPHA_VERSION_URL =
-  'https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha/version.txt'
-const MIHOMO_ALPHA_URL_PREFIX = `https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha`
-let MIHOMO_ALPHA_VERSION: string
+const MIHOMO_ALPHA_URL_PREFIX = 'https://github.com/RealSeek/mihomo/releases/download/Prerelease-Alpha'
 
 const MIHOMO_ALPHA_MAP = {
-  'win32-x64': 'mihomo-windows-amd64-v3',
+  'win32-x64': 'mihomo-windows-amd64-v1',
   'win32-ia32': 'mihomo-windows-386',
   'win32-arm64': 'mihomo-windows-arm64',
-  'darwin-x64': 'mihomo-darwin-amd64-v3',
+  'darwin-x64': 'mihomo-darwin-amd64-v1',
   'darwin-arm64': 'mihomo-darwin-arm64',
-  'linux-x64': 'mihomo-linux-amd64-v3',
+  'linux-x64': 'mihomo-linux-amd64-v1',
   'linux-arm64': 'mihomo-linux-arm64',
   'linux-loong64': 'mihomo-linux-loong64-abi2'
-}
-
-// Fetch the latest alpha release version from the version.txt file
-async function getLatestAlphaVersion() {
-  try {
-    const response = await fetch(MIHOMO_ALPHA_VERSION_URL, {
-      method: 'GET'
-    })
-    const v = await response.text()
-    MIHOMO_ALPHA_VERSION = v.trim() // Trim to remove extra whitespaces
-    console.log(`Latest alpha version: ${MIHOMO_ALPHA_VERSION}`)
-  } catch (error) {
-    console.error('Error fetching latest alpha version:', getErrorMessage(error))
-    process.exit(1)
-  }
 }
 
 /* ======= mihomo release ======= */
@@ -103,20 +85,24 @@ const MIHOMO_ALPHA_NAME = getPlatformAsset(MIHOMO_ALPHA_MAP)
 /**
  * core info
  */
-function MihomoAlpha(): SidecarInfo {
+async function mihomoAlpha(): Promise<SidecarInfo> {
+  const url = `${MIHOMO_ALPHA_URL_PREFIX}/version.txt`
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`)
+  const version = (await response.text()).trim()
+  console.log(`RealSeek mihomo: ${version}`)
   const name = MIHOMO_ALPHA_NAME
   const isWin = platform === 'win32'
   const urlExt = isWin ? 'zip' : 'gz'
-  const downloadURL = `${MIHOMO_ALPHA_URL_PREFIX}/${name}-${MIHOMO_ALPHA_VERSION}.${urlExt}`
   const exeFile = `${name}${isWin ? '.exe' : ''}`
-  const zipFile = `${name}-${MIHOMO_ALPHA_VERSION}.${urlExt}`
+  const zipFile = `${name}-${version}.${urlExt}`
 
   return {
     name: 'mihomo-alpha',
     targetFile: `mihomo-alpha${isWin ? '.exe' : ''}`,
     exeFile,
     zipFile,
-    downloadURL
+    downloadURL: `${MIHOMO_ALPHA_URL_PREFIX}/${zipFile}`
   }
 }
 
@@ -223,7 +209,7 @@ async function resolveSidecar(binInfo: SidecarInfo) {
     }
   } catch (err) {
     // 需要删除文件
-    fs.rmSync(sidecarPath)
+    fs.rmSync(sidecarPath, { force: true })
     throw err
   } finally {
     fs.rmSync(tempDir, { recursive: true })
@@ -262,6 +248,7 @@ async function downloadFile(url: string | URL | Request, path: fs.PathOrFileDesc
     method: 'GET',
     headers: { 'Content-Type': 'application/octet-stream' }
   })
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`)
   const buffer = await response.arrayBuffer()
   fs.writeFileSync(path, new Uint8Array(buffer))
 
@@ -353,7 +340,7 @@ const resolveMonitor = async () => {
 const resolve7zip = () =>
   resolveResource({
     file: '7za.exe',
-    downloadURL: `https://github.com/develar/7zip-bin/raw/master/win/${arch}/7za.exe`
+    downloadURL: `https://raw.githubusercontent.com/develar/7zip-bin/master/win/${arch}/7za.exe`
   })
 const resolveSubstore = () =>
   resolveResource({
@@ -413,7 +400,7 @@ const resolveFont = async () => {
   }
   await downloadFile(
     // 'https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf',
-    'https://github.com/Sav22999/emoji/raw/refs/heads/master/font/twemoji.ttf',
+    'https://raw.githubusercontent.com/Sav22999/emoji/11bb6a95c2890599333bc63a15a46b5bd05ea7d5/font/twemoji.ttf',
     targetPath
   )
 
@@ -432,7 +419,7 @@ type Task = {
 const tasks: Task[] = [
   {
     name: 'mihomo-alpha',
-    func: () => getLatestAlphaVersion().then(() => resolveSidecar(MihomoAlpha())),
+    func: () => mihomoAlpha().then(resolveSidecar),
     retry: 5
   },
   {
