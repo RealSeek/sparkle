@@ -243,11 +243,8 @@ async function resolveResource(binInfo: ResourceInfo) {
 /**
  * download file and save to `path`
  */
-async function downloadFile(url: string | URL | Request, path: fs.PathOrFileDescriptor) {
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: { 'Content-Type': 'application/octet-stream' }
-  })
+async function downloadFile(url: string, path: fs.PathOrFileDescriptor, options?: RequestInit) {
+  const response = await fetch(url, options)
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`)
   const buffer = await response.arrayBuffer()
   fs.writeFileSync(path, new Uint8Array(buffer))
@@ -392,16 +389,15 @@ const resolveSubstoreFrontend = async () => {
   console.log(`[INFO]: sub-store-frontend finished`)
 }
 const resolveFont = async () => {
-  // const targetPath = path.join(cwd, 'src', 'renderer', 'src', 'assets', 'NotoColorEmoji.ttf')
   const targetPath = path.join(cwd, 'src', 'renderer', 'src', 'assets', 'twemoji.ttf')
 
   if (fs.existsSync(targetPath)) {
     return
   }
   await downloadFile(
-    // 'https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf',
-    'https://raw.githubusercontent.com/Sav22999/emoji/11bb6a95c2890599333bc63a15a46b5bd05ea7d5/font/twemoji.ttf',
-    targetPath
+    'https://api.github.com/repos/Sav22999/emoji/git/blobs/ea1dd90b4541fda1e1fcfb3b3096b45f9f9721ec',
+    targetPath,
+    { headers: { Accept: 'application/vnd.github.raw+json' } }
   )
 
   console.log(`[INFO]: twemoji.ttf finished`)
