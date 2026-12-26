@@ -394,10 +394,12 @@ const resolveFont = async () => {
   if (fs.existsSync(targetPath)) {
     return
   }
+  const headers = new Headers({ Accept: 'application/vnd.github.raw+json' })
+  if (process.env.GITHUB_TOKEN) headers.set('Authorization', `Bearer ${process.env.GITHUB_TOKEN}`)
   await downloadFile(
     'https://api.github.com/repos/Sav22999/emoji/git/blobs/ea1dd90b4541fda1e1fcfb3b3096b45f9f9721ec',
     targetPath,
-    { headers: { Accept: 'application/vnd.github.raw+json' } }
+    { headers }
   )
 
   console.log(`[INFO]: twemoji.ttf finished`)
