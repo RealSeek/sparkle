@@ -15,6 +15,8 @@ import ConnCard from './conn-card'
 import DNSCard from './dns-card'
 import LogCard from './log-card'
 import MihomoCoreCard from './mihomo-core-card'
+import GatewayCard from './gateway-card'
+import { supportsGateway } from '@renderer/utils/init'
 import OverrideCard from './override-card'
 import ProfileCard from './profile-card'
 import ProxyCard from './proxy-card'
@@ -65,6 +67,7 @@ const siderCardRouteMap = {
   'profile-card': '/profiles',
   'proxy-card': '/proxies',
   'mihomo-core-card': '/mihomo',
+  'gateway-card': '/gateway',
   'conn-card': '/connections',
   'dns-card': '/dns',
   'sniff-card': '/sniffer',
@@ -86,6 +89,7 @@ const componentMap = {
   profile: ProfileCard,
   proxy: ProxyCard,
   mihomo: MihomoCoreCard,
+  gateway: GatewayCard,
   connection: ConnCard,
   dns: DNSCard,
   sniff: SniffCard,
@@ -107,14 +111,16 @@ export default function SiderCards({
   expanded = false
 }: Props): React.JSX.Element {
   const { appConfig, patchAppConfig } = useAppConfig()
-  const savedOrder = appConfig?.siderOrder ?? defaultSiderOrder
   const siderOrder = useMemo(() => {
-    if (savedOrder.includes('easytier')) return savedOrder
-    const nextOrder = savedOrder.slice()
-    const resourceIndex = nextOrder.indexOf('resource')
-    nextOrder.splice(resourceIndex < 0 ? nextOrder.length : resourceIndex + 1, 0, 'easytier')
-    return nextOrder
-  }, [savedOrder])
+    const saved = appConfig?.siderOrder ?? defaultSiderOrder
+    const next = saved.filter((key) => key !== 'gateway' || supportsGateway)
+    if (!next.includes('easytier')) {
+      const index = next.indexOf('resource')
+      next.splice(index < 0 ? next.length : index + 1, 0, 'easytier')
+    }
+    if (supportsGateway && !next.includes('gateway')) next.push('gateway')
+    return next
+  }, [appConfig?.siderOrder])
   const [order, setOrder] = useState(siderOrder)
   const gridRef = useRef<HTMLDivElement>(null)
   const suppressClickRef = useRef(false)
