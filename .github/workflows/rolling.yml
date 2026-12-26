@@ -19,10 +19,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: rolling
-  cancel-in-progress: true
-
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -49,6 +45,7 @@ jobs:
   publish:
     needs: [prepare, build]
     runs-on: ubuntu-latest
+    concurrency: publish-${{ needs.prepare.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -58,6 +55,15 @@ jobs:
         with:
           path: bin/
           merge-multiple: true
+
+      - name: Check rolling commit before replacing assets
+        if: needs.prepare.outputs.tag == 'rolling'
+        run: |
+          latest=$(git ls-remote --exit-code origin refs/heads/master | cut -f1)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::master moved to $latest, refusing to publish stale build $GITHUB_SHA"
+            exit 1
+          fi
 
       - name: Delete Current Rolling Assets
         uses: 8Mi-Tech/delete-release-assets-action@main
