@@ -23,6 +23,7 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -83,7 +84,8 @@ jobs:
           node-version: 25
 
       - name: Setup pnpm
-        run: npm install -g pnpm
+        run: npm install -g "$(jq -r .packageManager package.json)"
+        shell: bash
 
       - name: Determine and Update Version
         env:
